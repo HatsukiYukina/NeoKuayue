@@ -242,6 +242,10 @@ public class OverheadLineSupportBlockEntity extends SmartBlockEntity implements 
     }
 
     public List<Vec3> getActualConnectionPoints() {
+        //如果不在客户端运行，执行粗略坐标计算，不使用偏移
+        if (level != null && !level.isClientSide) {
+            return getSimplifiedConnectionPointsForServer();
+        }
         List<Vec3> localPoints = this.getConnectionPoints();
         BlockPos pPos = this.getBlockPos();
         float manualDeg = getRotation();
@@ -284,6 +288,21 @@ public class OverheadLineSupportBlockEntity extends SmartBlockEntity implements 
         }
 
         return worldPoints;
+    }
+    //服务端用这个就够了，不需要偏移，纯数学计算方法
+    private List<Vec3> getSimplifiedConnectionPointsForServer() {
+        List<Vec3> localPoints = this.getConnectionPoints();
+        BlockPos pos = this.getBlockPos();
+
+        List<Vec3> result = new ArrayList<>();
+        for (Vec3 lp : localPoints) {
+            Vec3 worldPoint = Vec3.atLowerCornerOf(pos)
+                    .add(BASIC_OFFSET)
+                    .add(lp)
+                    .add(-x_offset * 1.3f, y_offset * 1.3f, -z_offset * 1.3f);
+            result.add(worldPoint);
+        }
+        return result;
     }
 
     public Vec3 getConnectionPointByIndex(int index){
